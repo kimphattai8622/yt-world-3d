@@ -1,0 +1,5 @@
+{
+  "extends": "you.json",
+  "_note": "Export variant: texture-based skin that survives glTF export (ENHANCED_SSS is Cycles-only).",
+  "skin_type": "GAMEENGINE"
+}

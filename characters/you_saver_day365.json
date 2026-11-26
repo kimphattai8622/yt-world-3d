@@ -1,0 +1,27 @@
+{
+  "extends": "you_saver.json",
+  "_note": "Saver at day 365: thinner, exhausted, faded shirt. (Beard asset rejected: looked fake.)",
+  "macro": {
+    "weight": 0.4,
+    "muscle": 0.45
+  },
+  "clothes": [
+    "namuhekam_male_polo_shirt.mhclo",
+    "toigo_wool_pants.mhclo",
+    "shoes02.mhclo"
+  ],
+  "tint": {
+    "polo": [
+      0.3,
+      0.5,
+      0.34
+    ]
+  },
+  "face": {
+    "browInnerUp": 0.9,
+    "mouthFrownLeft": 0.5,
+    "mouthFrownRight": 0.5,
+    "eyeSquintLeft": 0.25,
+    "eyeSquintRight": 0.25
+  }
+}

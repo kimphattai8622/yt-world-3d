@@ -1,0 +1,10 @@
+{
+  "_note": "Base 'You' (approved concept C, white skin). Every variant extends this file; never change face/body here without the user's OK.",
+  "macro": {"gender": 1.0, "age": 0.52, "muscle": 0.6, "weight": 0.55, "height": 0.6, "caucasian": 1.0, "asian": 0.0, "african": 0.0},
+  "skin": "young_caucasian_male.mhmat",
+  "brows": "mindfront_eyebrows_10.mhclo",
+  "hair": "short01.mhclo",
+  "clothes": ["male_casualsuit03.mhclo", "shoes02.mhclo"],
+  "face": {"mouthSmileLeft": 0.3, "mouthSmileRight": 0.3},
+  "arm": 64
+}

@@ -1,0 +1,38 @@
+{
+  "extends": "you.json",
+  "_note": "Hustler: BLUE top, upright and energetic, determined face.",
+  "clothes": [
+    "namuhekam_male_polo_shirt.mhclo",
+    "toigo_wool_pants.mhclo",
+    "shoes05.mhclo"
+  ],
+  "tint": {
+    "polo": [
+      0.18,
+      0.4,
+      0.98
+    ]
+  },
+  "face": {
+    "browDownLeft": 0.45,
+    "browDownRight": 0.45,
+    "mouthPressLeft": 0.35,
+    "mouthPressRight": 0.35,
+    "mouthSmileLeft": 0.15,
+    "mouthSmileRight": 0.15,
+    "jawForward": 0.15
+  },
+  "pose": {
+    "head": [
+      -2,
+      0,
+      -4
+    ],
+    "spine02": [
+      -2,
+      0,
+      0
+    ]
+  },
+  "arm": 62
+}

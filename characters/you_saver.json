@@ -1,0 +1,46 @@
+{
+  "extends": "you.json",
+  "_note": "Saver: GREEN top, hunched and anxious, worried brows.",
+  "clothes": [
+    "namuhekam_male_polo_shirt.mhclo",
+    "toigo_wool_pants.mhclo",
+    "shoes02.mhclo"
+  ],
+  "tint": {
+    "polo": [
+      0.2,
+      0.62,
+      0.3
+    ]
+  },
+  "face": {
+    "browInnerUp": 0.8,
+    "mouthFrownLeft": 0.35,
+    "mouthFrownRight": 0.35,
+    "mouthPressLeft": 0.3,
+    "mouthPressRight": 0.3
+  },
+  "pose": {
+    "spine03": [
+      9,
+      0,
+      0
+    ],
+    "spine02": [
+      7,
+      0,
+      0
+    ],
+    "neck01": [
+      8,
+      0,
+      0
+    ],
+    "head": [
+      10,
+      0,
+      0
+    ]
+  },
+  "arm": 72
+}

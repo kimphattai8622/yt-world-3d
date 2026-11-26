@@ -1,0 +1,9 @@
+{
+  "extends": "you.json",
+  "_note": "Spender: RED top, confident (chest out, chin up), smirk.",
+  "clothes": ["namuhekam_male_polo_shirt.mhclo", "toigo_wool_pants.mhclo", "shoes01.mhclo"],
+  "tint": {"polo": [0.95, 0.22, 0.18]},
+  "face": {"mouthSmileLeft": 0.7, "mouthSmileRight": 0.35, "browOuterUpLeft": 0.35, "cheekSquintLeft": 0.3},
+  "pose": {"spine02": [-4, 0, 0], "head": [-7, 0, 3], "neck01": [-3, 0, 0]},
+  "arm": 60
+}
