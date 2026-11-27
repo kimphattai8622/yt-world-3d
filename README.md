@@ -16,6 +16,24 @@ Pipeline: **Blender + MPFB 2 builds the assets → glTF (.glb) → three.js film
 Every variant `extends` `you.json`, so face and body stay identical. Previews are in `renders/`
 (`renders/three_yous_sheet.png` compares the three Yous).
 
+## Motion
+
+`assets/anims/you_anims.glb` holds 41 clips from the Quaternius Universal Animation Library 1 + 2
+(Standard, CC0, https://quaternius.itch.io/universal-animation-library), retargeted onto the MPFB `default`
+rig by `tools/retarget_ual.py`. Every You variant shares that rig, so the same clips drive all of them
+(three.js `AnimationMixer`, bound by bone name). Combat, weapon, magic and zombie clips are excluded.
+Missing moves (head in hands, counting money) are posed in code. Test page: `engine/web/anim.html?seq=Idle_Loop:3,Yes:2`.
+
+| Group | Clips |
+| --- | --- |
+| Stand / talk | Idle_Loop, Idle_Talking_Loop, Idle_TalkingPhone_Loop, Idle_FoldArms_Loop, Yes, Idle_No_Loop, Idle_Rail_Loop, Idle_Rail_Call |
+| Move | Walk_Loop, Walk_Formal_Loop, Walk_Carry_Loop, Jog_Fwd_Loop, Sprint_Loop, Crouch_Idle_Loop, Crouch_Fwd_Loop, Push_Loop, ClimbUp_1m, Jump_Start, Jump_Loop, Jump_Land |
+| Sit / lie | Sitting_Enter, Sitting_Idle_Loop, Sitting_Talking_Loop, Sitting_Exit, LayToIdle, Driving_Loop |
+| Actions | Consume, Interact, PickUp_Table, Chest_Open, Fixing_Kneeling, OverhandThrow, Farm_Harvest, Farm_PlantSeed, Farm_Watering, TreeChopping_Loop |
+| Emotion / hits | Dance_Loop, Hit_Head, Hit_Chest, Hit_Knockback, Death01 |
+
+Source zips are not in git (keep them in `../mocap/quaternius/`).
+
 ## Asset packs (not in git)
 
 MPFB needs these CC0 packs from https://static.makehumancommunity.org/assets/assetpacks/index.html,
@@ -33,11 +51,20 @@ bash tools/render_all.sh 40                                                     
 node engine/render.mjs /tmp/frames 0 179            # three.js test clip (GPU=1 on a Mac uses Metal)
 ```
 
+On a Mac with the Blender app (no `bpy` wheel for Python 3.14), run the same scripts through Blender and point Playwright at Chrome:
+
+```bash
+blender -b --python tools/build_character.py -- characters/_export_you.json --glb assets/characters/you.glb --blend /tmp/you_export.blend --no-render
+blender -b /tmp/you_export.blend --python tools/retarget_ual.py -- --src ../mocap/quaternius/*/Unreal-Godot/UAL?_Standard.glb --out assets/anims/you_anims.glb
+GPU=1 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node engine/render.mjs /tmp/frames 0 749 engine/web/anim.html
+```
+
 Measured in the cloud (2 CPU cores, no GPU): Cycles still ≈ 60 s each; three.js frame ≈ 0.27 s.
+Measured on an M1 Mac (8 GB): Cycles still ≈ 39 s; three.js frame ≈ 0.02 s (Metal); retargeting all clips ≈ 5 s.
 
 ## Known issues (v1)
 
-- Stand pose is a placeholder; real motion should come from a mocap library (Quaternius Universal Animation Library, CC0, or Mixamo).
+- Sitting clips float until a chair/sofa is placed; phone/food clips have no props yet (attach to hand bones).
 - The GLB export bakes the face expression; face units are not exported as morph targets yet.
 - Eyes look slightly pale in three.js; eye material needs tuning.
 - The `wdg_scruffy_beard` asset looked fake and was dropped.
