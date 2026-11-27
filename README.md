@@ -34,6 +34,27 @@ Missing moves (head in hands, counting money) are posed in code. Test page: `eng
 
 Source zips are not in git (keep them in `../_setup/mocap/quaternius/`).
 
+## Episode pipeline (data-driven)
+
+An episode folder (outside this repo, e.g. `ytb/mathchallenge/01-grocery-store-1m/`) holds `beats.json`: one entry per
+beat with the English voiceover `vo`, a Vietnamese visual note, a visual spec `v` (`type` + params) and an on-screen
+source `src`. Everything else is generated (run from `ytb/`):
+
+```bash
+python3 yt-world-3d/tools/tts_beats.py <ep>                    # voice/<hash>.mp3 + .srt per beat (skips existing)
+python3 yt-world-3d/tools/build_timeline.py <ep>               # work/timeline.json, voice_full.wav, voice_full.srt
+_setup/venv/bin/python yt-world-3d/tools/make_audio.py <ep>    # procedural music.wav + sfx.wav (numpy)
+# mix (see the episode's work/ for the exact ffmpeg line): voice -16 LUFS, music -22 + ducking, master -14 LUFS
+bash yt-world-3d/tools/render_episode.sh <ep>                  # chapters -> render/episode.mp4 (+ .srt)
+```
+
+`engine/web/episode.js` renders any frame of the timeline deterministically. Environments: data **studio**, **store**
+(4 aisles, 2,112 instanced products that can drain, red line, scoreboard, door), **apartment** (You's home), store
+**exterior**, **runway** + jet. Beat types: `title stat columns equation receipt bars split taxstack car counter quote
+prob cards lessons symbol(scale|tickets|stairs|notebook|hourglass|team) store exterior map you jet`. Studio beats are
+auto-framed to their content; every beat gets 1 shot per ~6 s with dolly/orbit/crane/truck moves, a short dip at cuts,
+and a HUD (chapter tag, source line, progress bar). Measured on an M1: ~0.023 s/frame, a 27-min episode renders in ~20 min.
+
 ## Voice (TTS)
 
 `tools/tts.py` calls the AI84.pro API (ElevenLabs voices, model `eleven_v4`, `language_code: "en"`) and saves an
