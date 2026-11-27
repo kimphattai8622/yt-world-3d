@@ -32,7 +32,19 @@ Missing moves (head in hands, counting money) are posed in code. Test page: `eng
 | Actions | Consume, Interact, PickUp_Table, Chest_Open, Fixing_Kneeling, OverhandThrow, Farm_Harvest, Farm_PlantSeed, Farm_Watering, TreeChopping_Loop |
 | Emotion / hits | Dance_Loop, Hit_Head, Hit_Chest, Hit_Knockback, Death01 |
 
-Source zips are not in git (keep them in `../mocap/quaternius/`).
+Source zips are not in git (keep them in `../_setup/mocap/quaternius/`).
+
+## Voice (TTS)
+
+`tools/tts.py` calls the AI84.pro API (ElevenLabs voices, model `eleven_v4`, `language_code: "en"`) and saves an
+mp3 plus an SRT with sentence timings. One voice per channel: `--channel wyl` (Would You Last?) or `--channel cm`
+(Challenge Math). The key is read from `$AI84_API_KEY` or the nearest `.env` above the repo; it is never committed.
+Cost ≈ 1.15 credits per character (a 30-min script ≈ 25k chars ≈ 29k credits).
+
+```bash
+python3 tools/tts.py --credits
+python3 tools/tts.py --channel cm --in script.txt --out voice/ep01.mp3
+```
 
 ## Asset packs (not in git)
 
@@ -43,6 +55,7 @@ makehuman_system_assets, skins02, hair01, eyebrows01, shirts01, pants01, shoes01
 ## Commands
 
 ```bash
+npm install                # Playwright for engine/render.mjs
 pip install bpy            # Blender as a Python module (5.3 tested), or run inside Blender
 # MPFB 2: clone github.com/makehumancommunity/mpfb2 and link src/mpfb to <extensions>/user_default/mpfb
 python3 tools/build_character.py characters/you_saver.json --samples 48          # Cycles stills -> renders/
@@ -55,7 +68,7 @@ On a Mac with the Blender app (no `bpy` wheel for Python 3.14), run the same scr
 
 ```bash
 blender -b --python tools/build_character.py -- characters/_export_you.json --glb assets/characters/you.glb --blend /tmp/you_export.blend --no-render
-blender -b /tmp/you_export.blend --python tools/retarget_ual.py -- --src ../mocap/quaternius/*/Unreal-Godot/UAL?_Standard.glb --out assets/anims/you_anims.glb
+blender -b /tmp/you_export.blend --python tools/retarget_ual.py -- --src ../_setup/mocap/quaternius/*/Unreal-Godot/UAL?_Standard.glb --out assets/anims/you_anims.glb
 GPU=1 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node engine/render.mjs /tmp/frames 0 749 engine/web/anim.html
 ```
 
