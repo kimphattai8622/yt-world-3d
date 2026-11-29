@@ -1,0 +1,21 @@
+{
+ "channel": "wouldyoulast",
+ "name": "Clay Stop-Motion",
+ "look": "plasticine claymation stop-motion, chunky clay characters with fingerprint textures and slightly lumpy shapes, miniature handmade grocery store set, warm practical lighting, playful and tactile, not realistic",
+ "pal": [
+  "#f7efe3",
+  "#3b6ea5",
+  "#e07a3f",
+  "#7bb662",
+  "#2b2b2b"
+ ],
+ "font": "/System/Library/Fonts/Supplemental/ChalkboardSE.ttc",
+ "font_index": 1,
+ "chars": {
+  "spender": "red polo shirt, chino trousers, leather shoes, chest out, chin up, smug smirk",
+  "saver": "green polo shirt, jeans, hunched shoulders, head down, worried frown",
+  "hustler": "blue polo shirt, jeans, standing straight, determined face",
+  "you": "blue and white striped button shirt, blue jeans, white sneakers, friendly neutral face"
+ },
+ "style_example": "mathchallenge/_style_tests/clay/key1_0.jpg"
+}

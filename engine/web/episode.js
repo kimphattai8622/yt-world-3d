@@ -2,6 +2,7 @@
 // URL: episode.html?tl=<path to timeline.json from server root>. window.renderFrame(f) draws frame f.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { makeShots } from './shots.js';
 
 const W = 1920, H = 1080, canvas = document.getElementById('c');
 const R = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -51,7 +52,7 @@ function liveText(size, o = {}) {
   const h = size, w = h * cv.width / cv.height;
   const m = new THREE.Mesh(track(new THREE.PlaneGeometry(w, h)), track(new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false })));
   let last = null;
-  m.userData.set = (s, color) => { if (s === last) return; last = s; ctx.clearRect(0, 0, cv.width, cv.height); ctx.font = `${o.weight || 800} ${cv.height * 0.78}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.fillStyle = color || o.color || C.white; const tw = ctx.measureText(s).width; ctx.fillText(s, o.align === 'left' ? 0 : (cv.width - tw) / 2, cv.height / 2); tex.needsUpdate = true; };
+  m.userData.set = (s, color) => { if (s === last) return; last = s; ctx.clearRect(0, 0, cv.width, cv.height); let fs = cv.height * 0.78; ctx.font = `${o.weight || 800} ${fs}px ${FONT}`; let tw = ctx.measureText(s).width; if (tw > cv.width * 0.96) { fs *= cv.width * 0.96 / tw; ctx.font = `${o.weight || 800} ${fs}px ${FONT}`; tw = ctx.measureText(s).width; } ctx.textBaseline = 'middle'; ctx.fillStyle = color || o.color || C.white; ctx.fillText(s, o.align === 'left' ? 0 : (cv.width - tw) / 2, cv.height / 2); tex.needsUpdate = true; };
   m.renderOrder = 3; return m;
 }
 const stdMat = (color, o = {}) => track(new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.6, metalness: o.m ?? 0, emissive: o.e || '#000', emissiveIntensity: o.ei ?? 1, transparent: !!o.op, opacity: o.op ?? 1 }));
@@ -109,7 +110,7 @@ function buildStore() {
     for (const side of [-1, 1]) for (let zi = 0; zi < 22; zi++) for (let lvl = 0; lvl < 4; lvl++) for (let s = 0; s < 3; s++) {
       d.position.set(ax + side * 0.78, 0.6 + lvl * 0.62, -13.5 + zi + s * 0.33 - 0.33); d.rotation.set(0, (r() - 0.5) * 0.2, 0); d.scale.set(1, 0.8 + r() * 0.5, 1); d.updateMatrix();
       prods.setMatrixAt(k, d.matrix); prods.setColorAt(k, new THREE.Color(cols[Math.floor(r() * cols.length)])); order.push([k, r()]); k++; }
-    const sign = textMesh(`AISLE ${[-9, -3, 3, 9].indexOf(ax) + 1}`, 0.35, { bg: '#1d3557', color: '#fff', px: 90 }); sign.position.set(ax, 5.35, 7.5); g.add(sign);
+    const sign = textMesh(`AISLE ${[-9, -3, 3, 9].indexOf(ax) + 1}`, 0.35, { bg: '#1d3557', color: '#fff', px: 90 }); sign.position.set(ax, 5.0, -14.8); g.add(sign);
   }
   prods.instanceColor.needsUpdate = true; g.add(prods);
   order.sort((a, b) => a[1] - b[1]); g.userData.prods = prods; g.userData.prodOrder = order.map((o) => o[0]); g.userData.prodN = N;
@@ -421,10 +422,10 @@ B.jet = (v) => { const g = stageGroup(), env = ENV.runway; const tag = textMesh(
 };
 
 // ---------- camera ----------
-const SHOTS = [{ yaw: 0, d: 1, h: 0, move: 'dolly' }, { yaw: -0.5, d: 1.02, h: 0.15, move: 'orbit' }, { yaw: 0.45, d: 0.95, h: -0.2, move: 'crane' }, { yaw: -0.22, d: 0.9, h: 0.35, move: 'truck' }, { yaw: 0.3, d: 1.08, h: 0.6, move: 'orbit' }];
+const CAMSHOTS = [{ yaw: 0, d: 1, h: 0, move: 'dolly' }, { yaw: -0.5, d: 1.02, h: 0.15, move: 'orbit' }, { yaw: 0.45, d: 0.95, h: -0.2, move: 'crane' }, { yaw: -0.22, d: 0.9, h: 0.35, move: 'truck' }, { yaw: 0.3, d: 1.08, h: 0.6, move: 'orbit' }];
 function camFor(beat, built, lt, dur, idx) {
   const f = built.frame, nShots = Math.max(1, Math.round(dur / 6)), shotLen = dur / nShots, si = Math.min(nShots - 1, Math.floor(lt / shotLen)), sk = (lt - si * shotLen) / shotLen;
-  const S = SHOTS[(idx * 2 + si) % SHOTS.length], tgt = new THREE.Vector3(...f.target);
+  const S = CAMSHOTS[(idx * 2 + si) % CAMSHOTS.length], tgt = new THREE.Vector3(...f.target);
   if (built.follow && built.focusY !== undefined) tgt.y = lerp(tgt.y, built.focusY, 0.6);
   if (f.top) { const a = (idx + si) * 0.7 + sk * 0.3, d = f.dist * (1 - 0.12 * sk); cam.position.set(Math.sin(a) * d * 0.35, f.height * (1.05 - 0.15 * sk), Math.cos(a) * d * 0.35 + 6); cam.lookAt(tgt); cam.fov = f.fov || 40; return; }
   let yaw = f.yaw + S.yaw * (f.yawScale ?? (built.you ? 0.8 : 1)), dist = f.dist * S.d, h = f.height + S.h * (f.dist / 10);
@@ -441,10 +442,9 @@ function hudText(text, size, o) { const m = textMesh(text, size, o); hud.add(m);
 function setHud(beat, chName) {
   for (const k of ['ch', 'src']) if (HUD[k]) { hud.remove(HUD[k]); }
   HUD.ch = hudText(chName.toUpperCase(), 22, { px: 70, weight: 800, color: '#fff', bg: 'rgba(8,16,30,0.72)', anchor: 'left', anchorY: 'top' }); HUD.ch.position.set(48, H - 44, 0);
-  HUD.src = beat.src ? hudText('Source: ' + beat.src, 17, { px: 60, weight: 500, color: '#dfe6f0', bg: 'rgba(8,16,30,0.6)', anchor: 'right', anchorY: 'bottom' }) : null; if (HUD.src) HUD.src.position.set(W - 40, 36, 0);
+  HUD.src = beat.src ? hudText('Source: ' + beat.src, 17, { px: 60, weight: 500, color: '#dfe6f0', bg: 'rgba(8,16,30,0.6)', anchor: 'right', anchorY: 'top' }) : null; if (HUD.src) HUD.src.position.set(W - 40, H - 44, 0);
 }
 function buildHudStatic() {
-  HUD.brand = hudText('CHALLENGE MATH', 20, { px: 70, weight: 900, color: C.gold, anchor: 'right', anchorY: 'top' }); HUD.brand.position.set(W - 44, H - 46, 0);
   HUD.prog = new THREE.Mesh(new THREE.PlaneGeometry(1, 6), new THREE.MeshBasicMaterial({ color: C.green, toneMapped: false })); HUD.prog.position.set(0, 3, 0); hud.add(HUD.prog);
   HUD.fade = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0, toneMapped: false })); HUD.fade.position.set(W / 2, H / 2, 5); HUD.fade.renderOrder = 10; hud.add(HUD.fade);
 }
@@ -460,10 +460,11 @@ function fitFrame(b, dur) {
 }
 
 // ---------- main ----------
-let TL = null, cur = -1, built = null;
+let TL = null, cur = -1, built = null, SHOTS = null, curEnv = null;
+function setEnv(name) { if (name === curEnv) return; curEnv = name; for (const [k, e] of Object.entries(ENV)) e.visible = k === name; const e = ENV[name]; scene.background = new THREE.Color(e.userData.bg); scene.fog = new THREE.Fog(...e.userData.fog); }
 function activate(i) {
   if (built) { if (built.cleanup) built.cleanup(); scene.remove(built.group); for (const d of disposables.splice(0)) d.dispose && d.dispose(); }
-  const beat = TL.beats[i]; built = B[beat.v.type](beat.v); cur = i;
+  const beat = TL.beats[i]; built = beat.v.type === 'shots' ? SHOTS.beat(beat.v) : B[beat.v.type](beat.v); cur = i;
   for (const [k, e] of Object.entries(ENV)) e.visible = k === built.env;
   if (built.env === 'studio' && !built.frame.fixed) fitFrame(built, beat.t1 - beat.t0);
   const e = ENV[built.env]; scene.background = new THREE.Color(e.userData.bg); scene.fog = new THREE.Fog(...e.userData.fog);
@@ -473,9 +474,10 @@ window.renderFrame = (f) => {
   const t = f / TL.fps; let i = TL.beats.findIndex((b) => t < b.t1); if (i < 0) i = TL.beats.length - 1;
   if (i !== cur) activate(i);
   const b = TL.beats[i], lt = t - b.t0, dur = b.t1 - b.t0;
-  built.update(lt, dur); camFor(b, built, lt, dur, i); cam.updateProjectionMatrix();
+  built.update(lt, dur); if (built.camera) built.camera(lt, dur); else camFor(b, built, lt, dur, i); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); scene.traverseVisible((o) => { if (o.userData.bill) { const pp = o.parent; o.lookAt(cam.position); } });
   HUD.prog.scale.x = Math.max(1, W * t / TL.total); HUD.prog.position.x = HUD.prog.scale.x / 2;
-  const edge = Math.min(lt, dur - lt); HUD.fade.material.opacity = edge < 0.18 ? (1 - edge / 0.18) * 0.85 : 0;
+  let edge = Math.min(lt, dur - lt); if (built.edges) for (const e of built.edges(lt, dur)) if (e > 0) edge = Math.min(edge, Math.abs(lt - e));
+  HUD.fade.material.opacity = edge < 0.12 ? (1 - edge / 0.12) * 0.7 : 0;
   R.clear(); R.render(scene, cam); R.clearDepth(); R.render(hud, hudCam);
 };
 
@@ -483,14 +485,17 @@ window.renderFrame = (f) => {
   try {
     const q = new URLSearchParams(location.search); TL = await (await fetch(q.get('tl'))).json(); TL.fps = TL.fps || 30;
     Object.assign(ENV, { studio: buildStudio(), store: buildStore(), apartment: buildApartment(), exterior: buildExterior(), runway: buildRunway() });
+    const SHH = { scene, cam, textMesh, liveText, stdMat, box, moneyColumn, brickGeo, brickMats, ENV, C, ease, easeOut, clamp, lerp, money, rng, setEnv, setClip: (n, t) => setClip(n, t), you: null };
+    SHOTS = makeShots(SHH); await SHOTS.preload(); ENV.city = SHOTS.buildCity(); SHOTS.dressStore(ENV.store);
+    if (TL.beats.some((b) => b.v.type === 'shots')) await SHOTS.initActors(16);
     for (const e of Object.values(ENV)) { e.visible = false; scene.add(e); }
     const L = new GLTFLoader(), load = (u) => new Promise((ok, no) => L.load(u, ok, undefined, no));
     const [g, a] = await Promise.all([load('../../assets/characters/you.glb'), load('../../assets/anims/you_anims.glb')]);
-    you = g.scene; you.visible = false; scene.add(you);
+    you = g.scene; you.visible = false; scene.add(you); SHH.you = you;
     you.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; const m = o.material; if (m) { const hairy = /short|brow|lash|hair/i.test(o.name + m.name); m.side = hairy ? THREE.DoubleSide : THREE.FrontSide; m.transparent = false; m.depthWrite = true; m.alphaTest = hairy ? 0.35 : 0; if (!hairy) m.alphaMap = null; m.needsUpdate = true; if (/high-poly/i.test(o.name)) o.material = new THREE.MeshStandardMaterial({ map: m.map, roughness: 0.25 }); } } if (o.isBone) youBones[o.name] = o; });
     mixer = new THREE.AnimationMixer(you); for (const c of a.animations) { const x = mixer.clipAction(c); x.play(); x.setEffectiveWeight(0); clips[c.name] = x; }
     buildHudStatic(); await document.fonts.ready;
-    const bad = TL.beats.filter((b) => !B[b.v.type]).map((b) => b.v.type); if (bad.length) throw new Error('unknown types ' + bad);
+    const bad = TL.beats.filter((b) => b.v.type !== 'shots' && !B[b.v.type]).map((b) => b.v.type); if (bad.length) throw new Error('unknown types ' + bad);
     tracking = true; window.ready = true;
   } catch (e) { window.err = String(e && e.stack || e); }
 })();

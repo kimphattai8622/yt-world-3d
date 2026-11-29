@@ -1,0 +1,18 @@
+{
+ "channel": "mathchallenge",
+ "name": "Receipt Collage",
+ "look": "mixed-media paper collage animation, cut-out shapes made from shopping receipts, newspaper print, banknote textures and kraft paper, torn edges, visible tape and staples, halftone printed people cut-outs, editorial magazine illustration feel, no readable text",
+ "pal": [
+  "#efe6d2",
+  "#1e1e1e",
+  "#2f8f5b",
+  "#d1495b",
+  "#1e1e1e"
+ ],
+ "font": "/System/Library/Fonts/Supplemental/AmericanTypewriter.ttc",
+ "font_index": 2,
+ "chars": {
+  "you": "blue and white striped button shirt, blue jeans, white sneakers, friendly neutral face"
+ },
+ "style_example": "mathchallenge/_style_tests/v2/collage/k1_0.jpg"
+}

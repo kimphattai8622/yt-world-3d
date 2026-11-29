@@ -1,9 +1,9 @@
 """Procedural music bed + SFX for an episode timeline (no external audio). Needs numpy.
     <venv>/bin/python tools/make_audio.py <episode_dir>
-Writes work/music.wav and work/sfx.wav (48 kHz mono, same length as the timeline)."""
+Writes work/sfx.wav (and work/music.wav with --music; off by default) (48 kHz mono, same length as the timeline)."""
 import json, sys, wave, numpy as np
 SR = 48000
-ep = sys.argv[1]; tl = json.load(open(f'{ep}/work/timeline.json')); T = tl['total']; N = int(T * SR) + SR
+ep = sys.argv[1]; MUSIC = '--music' in sys.argv; tl = json.load(open(f'{ep}/work/timeline.json')); T = tl['total']; N = int(T * SR) + SR
 rng = np.random.default_rng(7)
 midi = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 CH = {  # chapter -> (bpm, progression of (root midi, quality), energy)
@@ -83,17 +83,15 @@ def put(x, at):
     i = int(at * SR)
     if i < 0: x = x[-i:]; i = 0
     sfx[i:i + len(x)] += x[:len(sfx) - i]
+# sparse SFX only (user: no music bed, few transition sounds): soft whoosh into chapter titles, boom on PAUSE
 for k, b in enumerate(tl['beats']):
     ty = b['v']['type']
-    if k: put(whoosh(ty == 'title'), b['t0'] - (0.45 if ty == 'title' else 0.3))
-    if ty in ('stat', 'columns', 'split', 'equation', 'lessons'): put(ding(), b['t0'] + 0.55)
-    if ty == 'cards' and b['v'].get('title') == 'PAUSE': put(boom(), b['t0'] + 0.1)
-    if ty == 'counter':
-        for j in range(40): put(tick(), b['t0'] + 1 + j * 0.12)
-    if ty == 'title' and k == 4: put(boom() * 0.6, b['t0'] + 0.2)
+    if ty == 'title' and k: put(whoosh(True) * 0.5, b['t0'] - 0.45)
+    if ty == 'cards' and b['v'].get('title') == 'PAUSE': put(boom() * 0.7, b['t0'] + 0.1)
 
 def save(path, x):
     x = x / max(1e-9, np.max(np.abs(x))) * 0.89; w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((x * 32767).astype('<i2').tobytes()); w.close()
-save(f'{ep}/work/music.wav', music[:int(T * SR)]); save(f'{ep}/work/sfx.wav', sfx[:int(T * SR)])
-print('music.wav + sfx.wav', round(T, 1), 's')
+if MUSIC: save(f'{ep}/work/music.wav', music[:int(T * SR)])
+save(f'{ep}/work/sfx.wav', sfx[:int(T * SR)])
+print('sfx.wav' + (' + music.wav' if MUSIC else ''), round(T, 1), 's')
