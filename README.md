@@ -55,6 +55,32 @@ prob cards lessons symbol(scale|tickets|stairs|notebook|hourglass|team) store ex
 auto-framed to their content; every beat gets 1 shot per ~6 s with dolly/orbit/crane/truck moves, a short dip at cuts,
 and a HUD (chapter tag, source line, progress bar). Measured on an M1: ~0.023 s/frame, a 27-min episode renders in ~20 min.
 
+## AI-video pipeline (current, from 2026-11-30)
+
+The 3D three.js look was dropped. Episodes are now 2D illustration: AI clips (G-Labs Studio webhook, Meta Muse) for story
+moments, code-drawn charts/receipts/forms for every number, and briefly shown real images with on-screen credits.
+
+| Piece | File |
+| --- | --- |
+| G-Labs client (key read from the app config, never printed; Muse refs sent as base64; retries connection drops) | `tools/glabs.py` |
+| Styles (look prompt, palette, font, style example) | `styles/doodle.json` (Challenge Math), `styles/clay.json` (Would You Last?) |
+| Locked character sheets per style | `assets/style_refs/<style>/`, made by `tools/style_refs.py` |
+| Code scenes (marker-doodle: chapter, big, tag, receipt, formula, bars, checklist, fork, scale, people, lines, stamp, quote, tally, stairs, years, split, image, archival, pause, usmap) | `tools/doodle_scenes.py` |
+| Generate all AI shots of an episode (keyframe -> clip, idempotent) | `tools/ai_shots.py <ep> <style>` |
+| Render code shots, assemble video, final mix + burned subtitles | `tools/episode_shots.py <ep> code / video / final` |
+
+An episode holds `shots.py` -> `shots.json`: per beat a list of shots (`ai` / `code` / `file`) with weights that split the
+beat's voice window. Rules: Muse prompts say "no text"; numbers only appear in code scenes, once, when the voice says them;
+no music bed, almost no SFX, burned subtitles, no channel name on screen. Run Python with `-I` (stray files in the working
+folder can shadow stdlib modules).
+
+```bash
+python3 yt-world-3d/tools/ai_shots.py mathchallenge/01-grocery-store-1m doodle
+_setup/venv/bin/python -I yt-world-3d/tools/episode_shots.py mathchallenge/01-grocery-store-1m code
+_setup/venv/bin/python -I yt-world-3d/tools/episode_shots.py mathchallenge/01-grocery-store-1m video
+_setup/venv/bin/python -I yt-world-3d/tools/episode_shots.py mathchallenge/01-grocery-store-1m final
+```
+
 ## Voice (TTS)
 
 `tools/tts.py` calls the AI84.pro API (ElevenLabs voices, model `eleven_v4`, `language_code: "en"`) and saves an

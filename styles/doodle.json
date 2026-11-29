@@ -1,0 +1,18 @@
+{
+ "channel": "mathchallenge",
+ "name": "Marker Doodle",
+ "look": "hand-drawn 2D doodle cartoon, black marker lines on white paper, a few flat accent colors (green, yellow, red), sketchy and charming, whiteboard explainer feel, simple friendly faces, not realistic, not 3D",
+ "pal": [
+  "#fbfaf6",
+  "#1b1b1b",
+  "#3aa655",
+  "#ffd43b",
+  "#e5484d"
+ ],
+ "font": "/System/Library/Fonts/Supplemental/MarkerFelt.ttc",
+ "font_index": 1,
+ "style_example": "yt-world-3d/assets/style_refs/doodle/style_plate_0.jpg",
+ "chars": {
+  "you": "blue and white striped button shirt, blue jeans, white sneakers, friendly neutral face"
+ }
+}

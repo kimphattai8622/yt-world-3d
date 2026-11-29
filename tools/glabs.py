@@ -7,9 +7,14 @@ c = json.load(open(CF)); BASE = f"http://127.0.0.1:{c.get('port', 8765)}"; KEY =
 def call(method, path, body=None):
     req = urllib.request.Request(BASE + path, method=method, data=json.dumps(body).encode() if body is not None else None,
                                  headers={'X-API-Key': KEY, 'Content-Type': 'application/json'})
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r: return json.loads(r.read())
-    except urllib.error.HTTPError as e: return {'status': 'failed', 'http': e.code, 'error': e.read().decode()[:500]}
+    for attempt in range(30):  # the local app can stall for a while; retry connection errors, never HTTP errors
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r: return json.loads(r.read())
+        except urllib.error.HTTPError as e: return {'status': 'failed', 'http': e.code, 'error': e.read().decode()[:500]}
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if method == 'POST' and attempt >= 2: raise
+            time.sleep(10)
+    raise TimeoutError('G-Labs not answering')
 def inline(ref):  # Muse rejects {"path"} references; send base64 data URIs instead
     if isinstance(ref, dict) and 'path' in ref:
         mt = mimetypes.guess_type(ref['path'])[0] or 'image/jpeg'
